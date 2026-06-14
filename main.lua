@@ -1,8 +1,9 @@
 local _ = require('src.const_libretro')
-local scoreboard = require('src.scoreboard')
-local space = require('src.space')
+local asteroid = require('src.asteroid')
 local player_panel = require('src.player_panel')
 local player_ship = require('src.player_ship')
+local scoreboard = require('src.scoreboard')
+local space = require('src.space')
 local window = require('src.window')
 
 local stage_spawns = {
@@ -12,10 +13,13 @@ local stage_spawns = {
   [110] = 140,
   [120] = 160
 }
+local STAGESPEED = 60
+local STAGELENGTH = 256
 local PLAYER_ONE = 1
 local PLAYER_TWO = 2
 local mainscreen = window:new()
-local players = { }
+local asteroids = {}
+local players = {}
 local scoreboard0 = scoreboard:new()
 local panel1 = player_panel:new{ x = 0, y = 208 }
 local panel2 = player_panel:new{ x = 160, y = 208 }
@@ -23,10 +27,11 @@ local spacebackground = space:new()
 local progress = 0
 
 function love.update(dt)
+  progress = (progress + dt * STAGESPEED) % STAGELENGTH 
   for _, o in pairs(players) do
     o:control(dt)
   end
-  spacebackground.y = (spacebackground.y + dt * 60) % 16 - 16
+  spacebackground.y = progress % 16 - 16
 end
 
 function love.draw()
